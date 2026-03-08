@@ -12,6 +12,7 @@ import MemoryTimelinePage from "./pages/MemoryTimelinePage";
 import MapTracking from "./pages/MapTracking";
 import CaregiverDashboard from "./pages/CaregiverDashboard";
 import NotFound from "./pages/NotFound";
+import GlobalSubtitles from "./components/GlobalSubtitles";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +34,7 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AnimatePresence>
+        <GlobalSubtitles />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
