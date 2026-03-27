@@ -1,73 +1,93 @@
-# Welcome to your Lovable project
+# 🧠 Cognitive Assist
 
-## Project info
+AI-powered IoT system designed to help Alzheimer’s and dementia patients recognize people, recall interactions, and stay safe in real time.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+---
 
-## How can I edit this code?
+## 🚀 Features
 
-There are several ways of editing your application.
+- 🔍 Real-time Face Recognition
+- 🧠 Memory Recall (Name, Relation, Past Interaction)
+- 💬 AI-generated Conversation Summaries (LLM)
+- 📍 GPS-based Geofencing Alerts
+- 📊 Caregiver Dashboard (Monitoring & Logs)
 
-**Use Lovable**
+---
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## 🏗️ System Overview
 
-Changes made via Lovable will be committed automatically to this repo.
 
-**Use your preferred IDE**
+Camera → Face Recognition → Memory Retrieval → Display → Database → Dashboard
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- Face detection using OpenCV / Face-API.js  
+- AI processing with TensorFlow + LLM (Ollama/Qwen)  
+- Backend with Django REST API  
+- Data stored in MongoDB  
+- Frontend dashboard built using React  
 
-Follow these steps:
+---
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+## 🧰 Tech Stack
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+**Languages**
+- Python
+- JavaScript
 
-# Step 3: Install the necessary dependencies.
-npm i
+**Libraries & Tools**
+- OpenCV
+- TensorFlow
+- Face-API.js
+- Ollama (Qwen LLM)
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+**Backend & Database**
+- Django REST API
+- MongoDB
 
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
+**Frontend**
 - React
-- shadcn-ui
-- Tailwind CSS
 
-## How can I deploy this project?
+**Hardware (Planned / Prototype)**
+- ESP32-CAM
+- Raspberry Pi
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+---
 
-## Can I connect a custom domain to my Lovable project?
+## 📸 Demo Flow
 
-Yes, you can!
+1. Camera detects a face  
+2. System recognizes the person  
+3. Displays:
+   - Name  
+   - Relationship  
+   - Last interaction  
+4. Saves interaction automatically  
+5. Updates caregiver dashboard  
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+---
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## 🎯 Objective
+
+To build a real-time cognitive assistance system that enhances patient independence while reducing caregiver burden.
+
+---
+
+## 📌 Future Improvements
+
+- Smart glasses integration  
+- Voice assistant support  
+- Offline AI optimization  
+- Mobile app integration  
+
+---
+
+## 👨‍💻 Contributors
+
+- Ganesh H  
+- Team Members  
+
+---
+
+## 📄 License
+
+This project is for academic and research purposes.
