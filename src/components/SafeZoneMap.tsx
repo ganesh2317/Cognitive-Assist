@@ -7,6 +7,7 @@ import "leaflet/dist/leaflet.css";
 import GlassCard from "./GlassCard";
 import StatusBadge from "./StatusBadge";
 import { toast } from "sonner";
+import { getAllPeople } from "@/lib/personStore";
 
 // Fix Leaflet default icon
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -50,8 +51,8 @@ const SafeZoneMap = () => {
   const [safeRadius, setSafeRadius] = useState(500); // meters
   const [isInZone, setIsInZone] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
-  const [showMessageDialog, setShowMessageDialog] = useState(false);
-  const [alertMessage, setAlertMessage] = useState("Please come back to the safe area. Your caregiver has been notified.");
+  const [isZoneActive, setIsZoneActive] = useState(false);
+  const [dispatchedEmails, setDispatchedEmails] = useState<string[]>([]);
   const [locationLoaded, setLocationLoaded] = useState(false);
   const [simulatingExit, setSimulatingExit] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -102,13 +103,23 @@ const SafeZoneMap = () => {
     const wasInZone = isInZone;
     setIsInZone(inside);
 
-    if (wasInZone && !inside) {
-      toast.error("⚠️ Patient has left the safe zone!", {
-        description: "An alert has been triggered.",
+    if (wasInZone && !inside && isZoneActive) {
+      toast.error("⚠️ Zone Breach Detected!", {
+        description: "Executing automated emergency protocols.",
         duration: 5000,
       });
+      
+      // Dispatch simulated emails
+      const people = getAllPeople();
+      const emails = people.filter(p => p.email).map(p => p.email as string);
+      setDispatchedEmails(emails);
     }
-  }, [patientLocation, homeLocation, safeRadius, checkBoundary]);
+    
+    // Reset emails when re-entering zone or deactivating
+    if ((inside || !isZoneActive) && dispatchedEmails.length > 0) {
+      setDispatchedEmails([]);
+    }
+  }, [patientLocation, homeLocation, safeRadius, checkBoundary, isZoneActive]);
 
   // Simulate patient moving outside
   const simulateExit = () => {
@@ -139,12 +150,12 @@ const SafeZoneMap = () => {
     }, 300);
   };
 
-  const sendAlertMessage = () => {
-    toast.success("📩 Alert message sent to patient!", {
-      description: alertMessage.slice(0, 80) + "...",
-      duration: 4000,
-    });
-    setShowMessageDialog(false);
+  const handleToggleZone = () => {
+    if (!isZoneActive) {
+      setHomeLocation(patientLocation); // Center zone on current location
+      setIsInZone(true); // Force in-zone check immediately
+    }
+    setIsZoneActive(!isZoneActive);
   };
 
   useEffect(() => {
@@ -179,9 +190,9 @@ const SafeZoneMap = () => {
                 center={homeLocation}
                 radius={safeRadius}
                 pathOptions={{
-                  color: isInZone ? "hsl(142, 71%, 45%)" : "hsl(0, 72%, 60%)",
-                  fillColor: isInZone ? "hsl(142, 71%, 45%)" : "hsl(0, 72%, 60%)",
-                  fillOpacity: 0.08,
+                  color: !isZoneActive ? "hsl(220, 14%, 71%)" : isInZone ? "hsl(142, 71%, 45%)" : "hsl(0, 72%, 60%)",
+                  fillColor: !isZoneActive ? "hsl(220, 14%, 71%)" : isInZone ? "hsl(142, 71%, 45%)" : "hsl(0, 72%, 60%)",
+                  fillOpacity: isZoneActive ? 0.08 : 0.04,
                   weight: 2,
                   dashArray: "8 6",
                 }}
@@ -251,10 +262,27 @@ const SafeZoneMap = () => {
             <Plus className="h-4 w-4" />
           </button>
         </div>
-        <div className="mt-2 flex justify-between text-[10px] text-muted-foreground">
+        <div className="flex justify-between text-[10px] text-muted-foreground">
           <span>100m</span>
           <span>1000m</span>
           <span>2000m</span>
+        </div>
+        
+        <div className="mt-5 border-t border-border pt-4">
+           <button 
+             onClick={handleToggleZone}
+             className={`w-full rounded-xl py-3.5 font-bold text-sm transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 ${
+               isZoneActive 
+                ? 'bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/20' 
+                : 'bg-primary text-white hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20'
+             }`}
+           >
+             {isZoneActive ? (
+               <>Deactivate Safe Zone</>
+             ) : (
+               <><Shield className="h-4 w-4" /> Set Active Zone</>
+             )}
+           </button>
         </div>
       </GlassCard>
 
@@ -262,15 +290,19 @@ const SafeZoneMap = () => {
       <GlassCard>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Shield className={`h-5 w-5 ${isInZone ? "text-safe" : "text-destructive"}`} />
+            <Shield className={`h-5 w-5 ${!isZoneActive ? "text-muted-foreground" : isInZone ? "text-safe" : "text-destructive"}`} />
             <div>
-              <p className="text-body font-medium">Location Status</p>
-              <StatusBadge status={isInZone ? "safe" : "alert"} label={isInZone ? "Inside Safe Zone" : "Outside Safe Zone!"} />
+              <p className="text-body font-medium">Monitoring Status</p>
+              <StatusBadge 
+                status={!isZoneActive ? "warning" : isInZone ? "safe" : "alert"} 
+                label={!isZoneActive ? "Inactive" : isInZone ? "Inside Safe Zone" : "Breach Detected!"} 
+              />
             </div>
           </div>
           <button
             onClick={simulateExit}
-            className="glass-button text-caption"
+            className={`glass-button text-caption ${!isZoneActive && !simulatingExit ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
+            disabled={!isZoneActive && !simulatingExit}
           >
             {simulatingExit ? "Return Home" : "Simulate Exit"}
           </button>
@@ -279,96 +311,49 @@ const SafeZoneMap = () => {
 
       {/* Alert when outside */}
       <AnimatePresence>
-        {!isInZone && (
+        {!isInZone && isZoneActive && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
           >
-            <GlassCard className="border-destructive/30 bg-destructive/5">
-              <div className="flex items-start gap-3">
-                <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" />
-                <div className="flex-1">
-                  <p className="text-body font-medium text-destructive">Patient has left the safe zone!</p>
-                  <p className="mt-1 text-caption text-muted-foreground">
-                    Currently {distanceFromHome}m from home. Caregiver has been notified.
-                  </p>
-                  <button
-                    onClick={() => setShowMessageDialog(true)}
-                    className="mt-3 flex items-center gap-2 rounded-xl bg-destructive px-4 py-2.5 text-caption font-semibold text-destructive-foreground transition-transform active:scale-95"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    Send Alert Message
-                  </button>
+            <GlassCard className="border-destructive/40 bg-destructive/10 shadow-[0_0_40px_hsla(0,84%,60%,0.2)]">
+              <div className="flex flex-col gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="h-12 w-12 rounded-full bg-destructive/20 flex items-center justify-center shrink-0">
+                    <AlertTriangle className="h-6 w-6 text-destructive animate-pulse" />
+                  </div>
+                  <div className="flex-1 pt-1">
+                    <p className="text-lg font-bold text-destructive tracking-tight">CRITICAL ALERT</p>
+                    <p className="text-sm font-medium text-foreground/80 leading-relaxed mt-0.5">
+                      Patient has breached the safe zone parameters! Currently <span className="text-destructive font-bold">{distanceFromHome}m</span> from home center.
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="bg-background/80 backdrop-blur-md rounded-xl p-4 border border-destructive/20 mt-1">
+                   <div className="flex items-center gap-2 mb-3">
+                     <Send className="h-4 w-4 text-primary" />
+                     <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Automated Email Dispatch</p>
+                   </div>
+                   
+                   <ul className="space-y-2.5">
+                     {dispatchedEmails.length > 0 ? dispatchedEmails.map(email => (
+                       <li key={email} className="flex items-center gap-2.5 text-sm font-semibold text-foreground bg-foreground/5 py-2 px-3 rounded-lg border border-border/50">
+                         <div className="h-2 w-2 rounded-full bg-safe shrink-0 shadow-[0_0_8px_hsl(142,71%,45%)]" />
+                         Alert dispatched to: <span className="text-primary truncate">{email}</span>
+                       </li>
+                     )) : (
+                       <li className="flex flex-col items-center justify-center py-3 text-center bg-warning/10 rounded-lg border border-warning/20">
+                         <span className="text-sm text-warning font-semibold">No caregiver emails registered!</span>
+                         <span className="text-[10px] text-warning/80 mt-1">Please add a person with an email address using the Add feature to enable dispatch.</span>
+                       </li>
+                     )}
+                   </ul>
                 </div>
               </div>
             </GlassCard>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Message Dialog */}
-      <AnimatePresence>
-        {showMessageDialog && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[2000] flex items-end justify-center bg-foreground/40 backdrop-blur-sm px-4 pb-6"
-            onClick={(e) => e.target === e.currentTarget && setShowMessageDialog(false)}
-          >
-            <motion.div
-              initial={{ y: 100, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 100, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="w-full max-w-lg"
-            >
-              <GlassCard className="shadow-2xl">
-                <div className="flex items-center gap-2 mb-4">
-                  <MessageSquare className="h-5 w-5 text-primary" />
-                  <h3 className="text-headline">Send Alert to Patient</h3>
-                </div>
-                <textarea
-                  value={alertMessage}
-                  onChange={(e) => setAlertMessage(e.target.value)}
-                  rows={3}
-                  className="w-full rounded-xl border border-border bg-secondary/50 p-3 text-body text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Type your message..."
-                />
-                <div className="mt-3 flex gap-2">
-                  <button
-                    onClick={sendAlertMessage}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-caption font-semibold text-primary-foreground transition-transform active:scale-95"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    Send Message
-                  </button>
-                  <button
-                    onClick={() => setShowMessageDialog(false)}
-                    className="glass-button flex-1 text-center text-caption"
-                  >
-                    Cancel
-                  </button>
-                </div>
-                <div className="mt-3 space-y-1.5">
-                  <p className="text-[11px] font-medium text-muted-foreground">Quick Messages:</p>
-                  {[
-                    "Please come back home, it's not safe outside.",
-                    "Your caregiver is coming to get you. Stay where you are.",
-                    "Time to come home. Dinner is ready.",
-                  ].map((msg) => (
-                    <button
-                      key={msg}
-                      onClick={() => setAlertMessage(msg)}
-                      className="block w-full rounded-lg bg-secondary/50 px-3 py-2 text-left text-[12px] text-foreground transition-colors hover:bg-secondary"
-                    >
-                      {msg}
-                    </button>
-                  ))}
-                </div>
-              </GlassCard>
-            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

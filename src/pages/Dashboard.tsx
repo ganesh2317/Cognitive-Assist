@@ -1,17 +1,19 @@
-import { motion } from "framer-motion";
-import { Camera, Clock, MapPin, Shield, Brain, Activity, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Camera, Clock, MapPin, Shield, Brain, Activity, Users, UserPlus, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import GlassCard from "@/components/GlassCard";
 import StatusBadge from "@/components/StatusBadge";
 import PageHeader from "@/components/PageHeader";
 import BottomNav from "@/components/BottomNav";
 import QuickActionOrb from "@/components/QuickActionOrb";
+import { getAllPeople, deletePerson, Person } from "@/lib/personStore";
 
 const quickActions = [
   { icon: Camera, label: "Camera", path: "/camera-memory", color: "text-primary", bg: "bg-primary/10" },
   { icon: Clock, label: "Memories", path: "/memory-timeline", color: "text-accent", bg: "bg-accent/10" },
   { icon: MapPin, label: "Location", path: "/map-tracking", color: "text-safe", bg: "bg-safe/10" },
-  { icon: Shield, label: "Caregiver", path: "/caregiver-dashboard", color: "text-info", bg: "bg-info/10" },
+  { icon: UserPlus, label: "Add People", path: "/add-person", color: "text-info", bg: "bg-info/10" },
 ];
 
 const recentPeople = [
@@ -22,6 +24,18 @@ const recentPeople = [
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const [recentPeople, setRecentPeople] = useState<Person[]>([]);
+
+  useEffect(() => {
+    // Load people from store on mount
+    setRecentPeople(getAllPeople());
+  }, []);
+
+  const handleDelete = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    deletePerson(id);
+    setRecentPeople(getAllPeople());
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { currentTarget, clientX, clientY } = e;
@@ -95,26 +109,53 @@ const Dashboard = () => {
               View All
             </button>
           </div>
-          <div className="space-y-2">
-            {recentPeople.map((person, i) => (
-              <motion.div
-                key={person.name}
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 + i * 0.08 }}
-              >
-                <div className="glass-card-hover flex items-center gap-4 cursor-pointer">
-                  <div className="glass-orb h-12 w-12 shrink-0">
-                    <Users className="h-6 w-6 text-primary" />
+          <div className="space-y-3">
+            <AnimatePresence>
+              {recentPeople.length === 0 && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-6 text-muted-foreground text-sm font-medium">
+                  No recognized people yet.
+                  <br/>
+                  <button onClick={() => navigate("/add-person")} className="mt-2 text-primary hover:underline">Add someone</button>
+                </motion.div>
+              )}
+              {recentPeople.map((person, i) => (
+                <motion.div
+                  key={person.id}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ delay: i * 0.08 }}
+                >
+                  <div className="glass-card-hover flex items-center gap-4 cursor-pointer relative group p-4">
+                    <div className="glass-orb h-12 w-12 shrink-0 overflow-hidden">
+                      {person.profileImage ? (
+                        <img src={person.profileImage} alt={person.name} className="h-full w-full object-cover" />
+                      ) : (
+                        <Users className="h-6 w-6 text-primary" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-base font-semibold tracking-wide truncate">{person.name}</p>
+                      <p className="text-xs font-medium text-muted-foreground/80 truncate">{person.relationship}</p>
+                    </div>
+                    
+                    {/* Time / Actions */}
+                    <div className="flex items-center gap-2">
+                       <p className="text-[10px] font-semibold text-muted-foreground bg-white/5 px-2 py-1 rounded-full border border-white/5 whitespace-nowrap">
+                         {new Date(person.lastInteraction).toLocaleDateString()}
+                       </p>
+                       <button 
+                         onClick={(e) => handleDelete(person.id, e)}
+                         className="h-8 w-8 rounded-full bg-destructive/10 text-destructive flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                         aria-label="Delete person"
+                       >
+                         <Trash2 className="h-4 w-4" />
+                       </button>
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <p className="text-base font-semibold tracking-wide">{person.name}</p>
-                    <p className="text-xs font-medium text-muted-foreground/80">{person.relationship}</p>
-                  </div>
-                  <p className="text-xs font-semibold text-muted-foreground bg-white/5 px-2 py-1 rounded-full border border-white/5">{person.time}</p>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         </div>
 

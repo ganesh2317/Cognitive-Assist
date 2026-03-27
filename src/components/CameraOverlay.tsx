@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Camera, Scan, VideoOff, Loader2 } from "lucide-react";
+import * as faceapi from "face-api.js";
 import { useFaceDetection } from "@/hooks/useFaceDetection";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { getAllPeople, Person } from "@/lib/personStore";
@@ -19,7 +20,13 @@ const CameraOverlay = () => {
   const { detectedFaces, isModelLoaded, loadingStatus, startDetection, stopDetection } = useFaceDetection();
   const { isListening, transcript, interimTranscript, startListening, stopListening, supported: speechSupported } = useSpeechRecognition();
 
-  const people = useRef<Person[]>(getAllPeople());
+  // Load latest people from store every time component mounts or renders
+  const knownPeopleList = getAllPeople();
+  const people = useRef<Person[]>(knownPeopleList);
+  
+  useEffect(() => {
+    people.current = getAllPeople();
+  }, []);
 
   // Start camera
   const startCamera = useCallback(async () => {
@@ -66,18 +73,31 @@ const CameraOverlay = () => {
     return () => window.removeEventListener("resize", updateSize);
   }, []);
 
-  // Match detected faces to known people (cycle through for demo)
+  // Match detected faces to known people using true descriptor matching
   useEffect(() => {
     const newMatches = new Map<number, Person | null>();
+    const activeKnownPeople = people.current;
+    const DISTANCE_THRESHOLD = 0.55; // Lower is stricter
+
     detectedFaces.forEach((face, idx) => {
-      // In a real app, you'd compare face.descriptor with stored descriptors
-      // For now, assign known people in order
-      const knownPeople = people.current;
-      if (idx < knownPeople.length) {
-        newMatches.set(idx, knownPeople[idx]);
-      } else {
-        newMatches.set(idx, null); // Unknown person
+      let bestMatch: Person | null = null;
+      let minDistance = DISTANCE_THRESHOLD;
+
+      if (face.descriptor) {
+        activeKnownPeople.forEach((person) => {
+          if (person.faceDescriptor && person.faceDescriptor.length > 0) {
+            // Restore Float32Array from saved standard array
+            const storedDescriptor = new Float32Array(person.faceDescriptor);
+            const distance = faceapi.euclideanDistance(face.descriptor!, storedDescriptor);
+            
+            if (distance < minDistance) {
+              minDistance = distance;
+              bestMatch = person;
+            }
+          }
+        });
       }
+      newMatches.set(idx, bestMatch);
     });
     setMatchedPeople(newMatches);
   }, [detectedFaces]);

@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { User, MessageSquare, Clock, Info } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { Person } from "@/lib/personStore";
 
 interface FaceBoxCardProps {
@@ -13,6 +14,8 @@ interface FaceBoxCardProps {
 }
 
 const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, containerHeight, isNew }: FaceBoxCardProps) => {
+  const navigate = useNavigate();
+
   // Scale face box coordinates to container size
   const scaleX = containerWidth / videoWidth;
   const scaleY = containerHeight / videoHeight;
@@ -129,14 +132,15 @@ const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, con
         <motion.div
           initial={{ x: -10, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
-          className="absolute pointer-events-auto z-20"
+          className="absolute pointer-events-auto z-20 cursor-pointer"
+          onClick={() => navigate('/add-person')}
           style={{
             left: cardX,
             top: cardY,
             maxWidth: Math.min(cardMaxWidth, 180),
           }}
         >
-          <div className="rounded-xl border border-warning/30 bg-foreground/80 p-3 shadow-xl backdrop-blur-xl">
+          <div className="rounded-xl border border-warning/30 bg-foreground/80 p-3 shadow-xl backdrop-blur-xl hover:bg-foreground transition-colors">
             <div className="flex items-center gap-1.5">
               <Info className="h-3.5 w-3.5 text-warning" />
               <span className="text-[11px] font-semibold text-warning">New Person</span>

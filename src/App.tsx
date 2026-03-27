@@ -11,6 +11,8 @@ import CameraMemory from "./pages/CameraMemory";
 import MemoryTimelinePage from "./pages/MemoryTimelinePage";
 import MapTracking from "./pages/MapTracking";
 import CaregiverDashboard from "./pages/CaregiverDashboard";
+import KnownPeopleList from "./pages/KnownPeopleList";
+import AddPerson from "./pages/AddPerson";
 import NotFound from "./pages/NotFound";
 import GlobalSubtitles from "./components/GlobalSubtitles";
 
@@ -31,6 +33,8 @@ const App = () => (
             <Route path="/memory-timeline" element={<MemoryTimelinePage />} />
             <Route path="/map-tracking" element={<MapTracking />} />
             <Route path="/caregiver-dashboard" element={<CaregiverDashboard />} />
+            <Route path="/known-people" element={<KnownPeopleList />} />
+            <Route path="/add-person" element={<AddPerson />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AnimatePresence>
