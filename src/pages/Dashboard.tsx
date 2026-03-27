@@ -5,6 +5,7 @@ import GlassCard from "@/components/GlassCard";
 import StatusBadge from "@/components/StatusBadge";
 import PageHeader from "@/components/PageHeader";
 import BottomNav from "@/components/BottomNav";
+import QuickActionOrb from "@/components/QuickActionOrb";
 
 const quickActions = [
   { icon: Camera, label: "Camera", path: "/camera-memory", color: "text-primary", bg: "bg-primary/10" },
@@ -22,8 +23,23 @@ const recentPeople = [
 const Dashboard = () => {
   const navigate = useNavigate();
 
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const { currentTarget, clientX, clientY } = e;
+    const { left, top, width, height } = currentTarget.getBoundingClientRect();
+    const x = ((clientX - left) / width) * 100;
+    const y = ((clientY - top) / height) * 100;
+    currentTarget.style.setProperty("--x", `${x}%`);
+    currentTarget.style.setProperty("--y", `${y}%`);
+  };
+
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div 
+      className="min-h-screen bg-background pb-24 transition-colors duration-300" 
+      onMouseMove={handleMouseMove}
+      style={{
+        background: "radial-gradient(circle at var(--x, 50%) var(--y, 50%), hsla(199, 89%, 48%, 0.15) 0%, transparent 50%), hsl(var(--background))"
+      }}
+    >
       {/* Header area */}
       <div className="px-5 pt-12">
         <motion.div
@@ -55,24 +71,18 @@ const Dashboard = () => {
         </GlassCard>
 
         {/* Quick Actions */}
-        <div className="mt-6">
-          <p className="mb-3 text-caption font-semibold text-muted-foreground">Quick Actions</p>
-          <div className="grid grid-cols-4 gap-3">
+        <div className="mt-8">
+          <p className="mb-4 text-sm font-semibold tracking-wide text-muted-foreground uppercase opacity-80">Quick Actions</p>
+          <div className="grid grid-cols-4 gap-4 px-1">
             {quickActions.map((action, i) => (
-              <motion.button
+              <QuickActionOrb
                 key={action.label}
+                icon={action.icon}
+                label={action.label}
                 onClick={() => navigate(action.path)}
-                className="glass-card flex flex-col items-center gap-2 p-4"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.08 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${action.bg}`}>
-                  <action.icon className={`h-5 w-5 ${action.color}`} />
-                </div>
-                <span className="text-[11px] font-medium text-foreground">{action.label}</span>
-              </motion.button>
+                colorClass={action.color}
+                delay={i * 0.1}
+              />
             ))}
           </div>
         </div>
@@ -93,16 +103,16 @@ const Dashboard = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 + i * 0.08 }}
               >
-                <GlassCard variant="hover" className="flex items-center gap-3 p-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                    <Users className="h-5 w-5 text-primary" />
+                <div className="glass-card-hover flex items-center gap-4 cursor-pointer">
+                  <div className="glass-orb h-12 w-12 shrink-0">
+                    <Users className="h-6 w-6 text-primary" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-body font-medium">{person.name}</p>
-                    <p className="text-[12px] text-muted-foreground">{person.relationship}</p>
+                    <p className="text-base font-semibold tracking-wide">{person.name}</p>
+                    <p className="text-xs font-medium text-muted-foreground/80">{person.relationship}</p>
                   </div>
-                  <p className="text-[12px] text-muted-foreground">{person.time}</p>
-                </GlassCard>
+                  <p className="text-xs font-semibold text-muted-foreground bg-white/5 px-2 py-1 rounded-full border border-white/5">{person.time}</p>
+                </div>
               </motion.div>
             ))}
           </div>

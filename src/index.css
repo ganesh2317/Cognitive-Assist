@@ -7,43 +7,47 @@
 
 @layer base {
   :root {
-    --background: 210 30% 96%;
-    --foreground: 215 25% 15%;
+    --background: 215 40% 10%;
+    --foreground: 210 40% 98%;
 
-    --card: 210 40% 98%;
-    --card-foreground: 215 25% 15%;
+    --card: 215 35% 14%;
+    --card-foreground: 210 40% 98%;
 
-    --popover: 210 40% 98%;
-    --popover-foreground: 215 25% 15%;
+    --popover: 215 35% 14%;
+    --popover-foreground: 210 40% 98%;
 
     --primary: 199 89% 48%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 30% 92%;
-    --secondary-foreground: 215 25% 25%;
+    --secondary: 215 35% 20%;
+    --secondary-foreground: 210 40% 98%;
 
-    --muted: 210 20% 94%;
-    --muted-foreground: 215 15% 50%;
+    --muted: 215 30% 20%;
+    --muted-foreground: 215 20% 65%;
 
-    --accent: 172 66% 50%;
+    --accent: 142 71% 45%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 72% 60%;
+    --destructive: 0 62% 30%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 210 25% 88%;
-    --input: 210 25% 88%;
-    --ring: 199 89% 48%;
+    --border: 215 30% 20%;
+    --input: 215 30% 20%;
+    --ring: 142 71% 45%;
 
-    --radius: 1rem;
+    --radius: 2rem;
 
-    /* Custom tokens */
-    --glass-bg: 210 40% 98% / 0.65;
-    --glass-border: 210 30% 95% / 0.5;
-    --glass-shadow: 215 25% 15% / 0.08;
+    /* Custom 3D Glass tokens */
+    --glass-bg: 215 40% 20% / 0.35;
+    --glass-border: 215 30% 60% / 0.25;
+    --glass-shadow: 0 0% 0% / 0.5;
+    --glass-highlight: 210 40% 100% / 0.15;
+    
     --gradient-primary: linear-gradient(135deg, hsl(199 89% 48%), hsl(172 66% 50%));
     --gradient-warm: linear-gradient(135deg, hsl(25 95% 60%), hsl(350 80% 65%));
     --gradient-calm: linear-gradient(135deg, hsl(210 60% 92%), hsl(199 50% 85%));
+    --gradient-plasma: radial-gradient(circle at 50% 50%, hsla(142, 71%, 45%, 0.8), hsla(199, 89%, 48%, 0.4) 50%, transparent 80%);
+    
     --safe-zone: 142 71% 45%;
     --warning: 38 92% 50%;
     --info: 210 80% 55%;
@@ -77,43 +81,74 @@
 
 @layer components {
   .glass-panel {
-    @apply rounded-2xl border;
+    @apply rounded-[2rem] border relative overflow-hidden;
     background: hsla(var(--glass-bg));
     border-color: hsla(var(--glass-border));
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow: 0 8px 32px hsla(var(--glass-shadow)),
-                inset 0 1px 0 hsla(210 40% 100% / 0.4);
+    backdrop-filter: blur(32px) saturate(200%);
+    -webkit-backdrop-filter: blur(32px) saturate(200%);
+    box-shadow: 0 16px 40px hsla(var(--glass-shadow)),
+                inset 0 2px 2px hsla(var(--glass-highlight)),
+                inset 0 -1px 4px hsla(0, 0%, 0%, 0.2);
   }
 
   .glass-card {
-    @apply glass-panel p-5;
+    @apply glass-panel p-6;
   }
 
   .glass-card-hover {
-    @apply glass-card transition-all duration-300;
+    @apply glass-card transition-all duration-500 will-change-transform;
   }
   .glass-card-hover:hover {
-    box-shadow: 0 12px 40px hsla(var(--glass-shadow)),
-                inset 0 1px 0 hsla(210 40% 100% / 0.5);
-    transform: translateY(-2px);
+    box-shadow: 0 25px 60px hsla(var(--glass-shadow)),
+                inset 0 2px 4px hsla(var(--glass-highlight)),
+                0 0 20px hsla(199, 89%, 48%, 0.2);
+    transform: translateY(-4px) scale(1.02);
   }
 
   .glass-button {
-    @apply glass-panel px-5 py-3 font-medium cursor-pointer transition-all duration-200;
+    @apply glass-panel px-6 py-4 font-medium cursor-pointer transition-all duration-300;
   }
   .glass-button:hover {
-    background: hsla(210 40% 98% / 0.8);
-    transform: translateY(-1px);
+    background: hsla(215 40% 30% / 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px hsla(var(--glass-shadow)),
+                inset 0 1px 2px hsla(var(--glass-highlight)),
+                0 0 15px hsla(142, 71%, 45%, 0.4);
   }
   .glass-button:active {
-    transform: translateY(0);
+    transform: translateY(1px);
+  }
+
+  .glass-orb {
+    @apply relative flex items-center justify-center rounded-full transition-all duration-500 overflow-hidden border;
+    background: hsla(var(--glass-bg));
+    border-color: hsla(var(--glass-border));
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: 0 12px 32px hsla(var(--glass-shadow)),
+                inset 0 4px 8px hsla(var(--glass-highlight)),
+                inset 0 -4px 8px hsla(0,0%,0%,0.3);
+  }
+  .glass-orb:hover {
+    box-shadow: 0 20px 45px hsla(var(--glass-shadow)),
+                inset 0 4px 10px hsla(var(--glass-highlight)),
+                0 0 30px hsla(199, 89%, 48%, 0.4);
+    transform: translateY(-8px) scale(1.05);
+  }
+
+  .plasma-container {
+    @apply relative overflow-hidden isolate;
+  }
+  .plasma-bubble {
+    @apply absolute -inset-4 opacity-50 mix-blend-screen blur-xl;
+    background: var(--gradient-plasma);
+    background-size: 200% 200%;
   }
 
   .glass-nav {
     @apply glass-panel;
-    background: hsla(210 40% 98% / 0.75);
-    box-shadow: 0 4px 20px hsla(var(--glass-shadow));
+    background: hsla(215 40% 12% / 0.85);
+    box-shadow: 0 -10px 40px hsla(var(--glass-shadow));
+    border-radius: 2rem 2rem 0 0;
   }
 
   .gradient-text {

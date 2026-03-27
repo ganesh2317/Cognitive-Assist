@@ -44,8 +44,9 @@ function RecenterMap({ center, zoom }: { center: [number, number]; zoom: number 
 }
 
 const SafeZoneMap = () => {
-  const [homeLocation, setHomeLocation] = useState<[number, number]>([28.6139, 77.2090]); // Default: Delhi
-  const [patientLocation, setPatientLocation] = useState<[number, number]>([28.6139, 77.2090]);
+  // default coordinates for AIT Chikkamagaluru campus (will be replaced by GPS when available)
+  const [homeLocation, setHomeLocation] = useState<[number, number]>([13.3333, 75.7833]);
+  const [patientLocation, setPatientLocation] = useState<[number, number]>([13.3333, 75.7833]);
   const [safeRadius, setSafeRadius] = useState(500); // meters
   const [isInZone, setIsInZone] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
@@ -55,21 +56,35 @@ const SafeZoneMap = () => {
   const [simulatingExit, setSimulatingExit] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Get real GPS location
+  // Get real GPS location and keep updating patient position
   useEffect(() => {
     if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
+      const watcher = navigator.geolocation.watchPosition(
         (pos) => {
           const loc: [number, number] = [pos.coords.latitude, pos.coords.longitude];
-          setHomeLocation(loc);
+          // update patient location every time GPS reports a fix
           setPatientLocation(loc);
-          setLocationLoaded(true);
+          if (!locationLoaded) {
+            setHomeLocation(loc);
+            setLocationLoaded(true);
+          }
         },
         () => {
-          setLocationLoaded(true); // Use default location
+          // if we fail, still mark as loaded so map renders
+          setLocationLoaded(true);
         },
-        { enableHighAccuracy: true }
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 5000 }
       );
+
+      // fallback: after 10s without a fix, render with default AIT location
+      const fallback = setTimeout(() => {
+        if (!locationLoaded) setLocationLoaded(true);
+      }, 10000);
+
+      return () => {
+        navigator.geolocation.clearWatch(watcher);
+        clearTimeout(fallback);
+      };
     } else {
       setLocationLoaded(true);
     }
@@ -147,7 +162,7 @@ const SafeZoneMap = () => {
         <div className="h-[45vh] w-full overflow-hidden rounded-2xl">
           {locationLoaded && (
             <MapContainer
-              center={homeLocation}
+              center={patientLocation}
               zoom={15}
               style={{ height: "100%", width: "100%", borderRadius: "1rem" }}
               zoomControl={false}
@@ -156,7 +171,8 @@ const SafeZoneMap = () => {
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
                 url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
               />
-              <RecenterMap center={homeLocation} zoom={15} />
+              {/* recenter map to the live patient coordinates */}
+              <RecenterMap center={patientLocation} zoom={15} />
 
               {/* Safe zone circle */}
               <Circle

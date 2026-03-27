@@ -12,15 +12,15 @@ interface PersonCardProps {
 }
 
 const PersonCard = ({ name, relationship, lastConversation, recentMemory, lastSeen }: PersonCardProps) => (
-  <GlassCard variant="hover" glow>
+  <div className="glass-card-hover">
     <div className="flex items-start gap-4">
-      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+      <div className="glass-orb h-14 w-14 shrink-0 flex items-center justify-center text-primary">
         <User className="h-7 w-7" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
-          <h3 className="text-headline gradient-text">{name}</h3>
-          <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[12px] font-medium text-accent">
+          <h3 className="text-lg font-semibold gradient-text">{name}</h3>
+          <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-medium text-accent border border-accent/20">
             {relationship}
           </span>
         </div>
@@ -28,18 +28,18 @@ const PersonCard = ({ name, relationship, lastConversation, recentMemory, lastSe
         <div className="mt-3 space-y-2">
           <div className="flex items-start gap-2">
             <MessageSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <p className="text-caption text-muted-foreground">{lastConversation}</p>
+            <p className="text-xs text-muted-foreground font-medium">{lastConversation}</p>
           </div>
           <div className="flex items-start gap-2">
             <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <p className="text-caption text-muted-foreground">{recentMemory}</p>
+            <p className="text-xs text-muted-foreground font-medium">{recentMemory}</p>
           </div>
         </div>
 
-        <p className="mt-2 text-[11px] text-muted-foreground/60">Last seen: {lastSeen}</p>
+        <p className="mt-4 text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-widest text-right">Last seen: {lastSeen}</p>
       </div>
     </div>
-  </GlassCard>
+  </div>
 );
 
 export default PersonCard;
