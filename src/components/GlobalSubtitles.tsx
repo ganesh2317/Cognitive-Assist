@@ -1,9 +1,16 @@
+import { useState, useCallback } from "react";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { motion } from "framer-motion";
 import { Mic, MicOff, Captions } from "lucide-react";
 
 const GlobalSubtitles = () => {
-  const { isListening, transcript, interimTranscript, startListening, stopListening, supported } = useSpeechRecognition();
+  const [transcript, setTranscript] = useState("");
+  
+  const handleFinal = useCallback((text: string) => {
+    setTranscript(prev => prev + " " + text);
+  }, []);
+
+  const { isListening, interimTranscript, startListening, stopListening, supported } = useSpeechRecognition(handleFinal);
 
   if (!supported) return null;
 

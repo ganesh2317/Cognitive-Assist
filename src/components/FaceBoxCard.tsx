@@ -38,6 +38,7 @@ const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, con
   return (
     <AnimatePresence>
       <motion.div
+        key={`face-box-${box.x}-${box.y}`}
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.9 }}
@@ -72,6 +73,7 @@ const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, con
       {/* Info card positioned to the right of face box */}
       {person && cardMaxWidth > 100 && (
         <motion.div
+          key={`info-card-${person?.id || 'unknown'}`}
           initial={{ x: -10, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: -10, opacity: 0 }}
@@ -80,32 +82,32 @@ const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, con
           style={{
             left: cardX,
             top: cardY,
-            maxWidth: Math.min(cardMaxWidth, 220),
+            maxWidth: Math.min(cardMaxWidth, 280),
           }}
         >
-          <div className="rounded-xl border border-primary/20 bg-foreground/80 p-3 shadow-xl backdrop-blur-xl">
+          <div className="rounded-xl border border-primary/20 bg-background/80 p-3 shadow-xl backdrop-blur-xl">
             {/* Relationship */}
-            <div className="flex items-center gap-1.5 mb-1.5">
-              <User className="h-3 w-3 text-primary" />
-              <span className="text-[11px] font-semibold text-primary">{person.relationship}</span>
+            <div className="flex items-center gap-1.5 mb-2">
+              <User className="h-3.5 w-3.5 text-primary" />
+              <span className="text-[12px] font-bold text-primary">{person.relationship}</span>
               {timeSince && (
-                <span className="ml-auto text-[9px] text-primary-foreground/50">{timeSince}</span>
+                <span className="ml-auto text-[10px] text-primary-foreground/50">{timeSince}</span>
               )}
             </div>
 
             {/* Description */}
-            <p className="text-[10px] leading-tight text-primary-foreground/70 mb-2">
+            <p className="text-[11px] leading-tight text-primary-foreground/80 mb-2">
               {person.description}
             </p>
 
             {/* Last conversation */}
             {lastConvo && (
               <div className="border-t border-primary-foreground/10 pt-1.5">
-                <div className="flex items-center gap-1 mb-0.5">
-                  <MessageSquare className="h-2.5 w-2.5 text-accent" />
-                  <span className="text-[9px] font-medium text-accent">Last Conversation</span>
+                <div className="flex items-center gap-1 mb-1">
+                  <MessageSquare className="h-3 w-3 text-accent" />
+                  <span className="text-[10px] font-semibold text-accent">Last Conversation</span>
                 </div>
-                <p className="text-[10px] leading-tight text-primary-foreground/60 line-clamp-2">
+                <p className="text-[11px] leading-normal text-primary-foreground/80 line-clamp-4">
                   {lastConvo.summary}
                 </p>
               </div>
@@ -130,6 +132,7 @@ const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, con
       {/* New person card */}
       {isNew && !person && (
         <motion.div
+          key="new-person-card"
           initial={{ x: -10, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           className="absolute pointer-events-auto z-20 cursor-pointer"
@@ -140,7 +143,7 @@ const FaceBoxCard = ({ person, box, videoWidth, videoHeight, containerWidth, con
             maxWidth: Math.min(cardMaxWidth, 180),
           }}
         >
-          <div className="rounded-xl border border-warning/30 bg-foreground/80 p-3 shadow-xl backdrop-blur-xl hover:bg-foreground transition-colors">
+          <div className="rounded-xl border border-warning/30 bg-background/80 p-3 shadow-xl backdrop-blur-xl hover:bg-background/95 transition-colors">
             <div className="flex items-center gap-1.5">
               <Info className="h-3.5 w-3.5 text-warning" />
               <span className="text-[11px] font-semibold text-warning">New Person</span>

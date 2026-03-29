@@ -8,6 +8,7 @@ import GlassCard from "./GlassCard";
 import StatusBadge from "./StatusBadge";
 import { toast } from "sonner";
 import { getAllPeople } from "@/lib/personStore";
+import { sendSafeZoneAlert } from "@/lib/emailUtils";
 
 // Fix Leaflet default icon
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -109,10 +110,17 @@ const SafeZoneMap = () => {
         duration: 5000,
       });
       
-      // Dispatch simulated emails
+      const distanceMeters = Math.round(getDistanceMeters(patientLocation, homeLocation));
+      
+      // Dispatch emails
       const people = getAllPeople();
       const emails = people.filter(p => p.email).map(p => p.email as string);
       setDispatchedEmails(emails);
+
+      // Trigger Functional Emails via EmailJS
+      emails.forEach(email => {
+         sendSafeZoneAlert(email, distanceMeters);
+      });
     }
     
     // Reset emails when re-entering zone or deactivating

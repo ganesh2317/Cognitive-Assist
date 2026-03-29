@@ -13,6 +13,7 @@ import MapTracking from "./pages/MapTracking";
 import CaregiverDashboard from "./pages/CaregiverDashboard";
 import KnownPeopleList from "./pages/KnownPeopleList";
 import AddPerson from "./pages/AddPerson";
+import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 import GlobalSubtitles from "./components/GlobalSubtitles";
 
@@ -35,6 +36,7 @@ const App = () => (
             <Route path="/caregiver-dashboard" element={<CaregiverDashboard />} />
             <Route path="/known-people" element={<KnownPeopleList />} />
             <Route path="/add-person" element={<AddPerson />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AnimatePresence>

@@ -27,7 +27,7 @@ const CaregiverDashboard = () => {
 
   const stats = [
     { icon: Users, label: "Known People", value: people.length.toString(), color: "text-primary", bg: "bg-primary/10", onClick: () => navigate("/known-people") },
-    { icon: MessageSquare, label: "Conversations", value: totalConversations.toString(), color: "text-accent", bg: "bg-accent/10" },
+    { icon: MessageSquare, label: "Conversations", value: totalConversations.toString(), color: "text-accent", bg: "bg-accent/10", onClick: () => navigate("/memory-timeline") },
     { icon: MapPin, label: "Zone Exits", value: "0", color: "text-safe", bg: "bg-safe/10" },
     { icon: Bell, label: "Alerts Today", value: "3", color: "text-warning", bg: "bg-warning/10" },
   ];
@@ -74,7 +74,10 @@ const CaregiverDashboard = () => {
         >
           <Plus className="h-4 w-4" /> Add Person
         </button>
-        <button className="glass-button flex flex-1 items-center justify-center gap-2 text-caption">
+        <button 
+          onClick={() => navigate('/settings')}
+          className="glass-button flex flex-1 items-center justify-center gap-2 text-caption active:scale-95 transition-transform"
+        >
           <Settings className="h-4 w-4" /> Settings
         </button>
       </div>

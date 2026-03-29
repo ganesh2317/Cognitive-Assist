@@ -6,7 +6,9 @@ interface DetectedFace {
   y: number;
   width: number;
   height: number;
+  score: number;
   descriptor?: Float32Array;
+  landmarks?: { x: number, y: number }[];
 }
 
 interface FaceDetectionHook {
@@ -58,7 +60,9 @@ export function useFaceDetection(): FaceDetectionHook {
         y: d.detection.box.y,
         width: d.detection.box.width,
         height: d.detection.box.height,
+        score: d.detection.score,
         descriptor: d.descriptor,
+        landmarks: d.landmarks.positions,
       }));
 
       setDetectedFaces(faces);

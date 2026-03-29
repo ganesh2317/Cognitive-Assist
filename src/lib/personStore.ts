@@ -4,7 +4,8 @@ export interface ConversationMemory {
   date: string;
   summary: string;
   keyTopics: string[];
-  transcript: string;
+  transcript?: string; // Legacy support
+  messages: { speaker: string; text: string }[];
 }
 
 export interface Person {
@@ -18,56 +19,83 @@ export interface Person {
   email?: string;
   profileImage?: string; // base64 jpeg
   faceDescriptor?: number[]; // face-api.js descriptor
+  userId?: string; // Foreign key locking this patient/profile to a specific Caregiver
 }
+
+import { useAuthStore } from "./authStore";
 
 const STORAGE_KEY = "ai_guardian_people";
 
-export function getAllPeople(): Person[] {
+// Read the entire database without filters
+function _getAllRawPeople(): Person[] {
   try {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : getDefaultPeople();
+    return data ? JSON.parse(data) : [];
   } catch {
-    return getDefaultPeople();
+    return [];
   }
 }
 
-export function savePeople(people: Person[]) {
+// Scoped retrieval for the active session
+export function getAllPeople(): Person[] {
+  const allRaw = _getAllRawPeople();
+  const currentUserId = useAuthStore.getState().currentUser?.id;
+  
+  if (!currentUserId) return [];
+  // Return only people belonging to the currently authenticated Caregiver
+  return allRaw.filter((p) => p.userId === currentUserId);
+}
+
+// Global save
+function _saveRawPeople(people: Person[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(people));
 }
 
 export function addPerson(person: Omit<Person, "id">): Person {
-  const people = getAllPeople();
-  const newPerson: Person = { ...person, id: crypto.randomUUID() };
-  people.push(newPerson);
-  savePeople(people);
+  const allRaw = _getAllRawPeople();
+  const currentUserId = useAuthStore.getState().currentUser?.id;
+  
+  const newPerson: Person = { 
+    ...person, 
+    id: crypto.randomUUID(),
+    userId: currentUserId // Bind new person to active Caregiver
+  };
+  
+  allRaw.push(newPerson);
+  _saveRawPeople(allRaw);
   return newPerson;
 }
 
 export function updatePerson(id: string, updates: Partial<Person>) {
-  const people = getAllPeople();
-  const idx = people.findIndex((p) => p.id === id);
+  const allRaw = _getAllRawPeople();
+  const idx = allRaw.findIndex((p) => p.id === id);
+  
   if (idx !== -1) {
-    people[idx] = { ...people[idx], ...updates };
-    savePeople(people);
+    allRaw[idx] = { ...allRaw[idx], ...updates };
+    _saveRawPeople(allRaw);
   }
-  return people[idx];
+  return allRaw[idx];
 }
 
-export function addConversation(personId: string, transcript: string, summary: string, topics: string[]) {
-  const people = getAllPeople();
-  const person = people.find((p) => p.id === personId);
-  if (person) {
+export function addConversation(personId: string, summary: string, topics: string[], messages: { speaker: string, text: string }[]) {
+  const allRaw = _getAllRawPeople();
+  const idx = allRaw.findIndex((p) => p.id === personId);
+  
+  if (idx !== -1) {
+    const person = allRaw[idx];
     const convo: ConversationMemory = {
       id: crypto.randomUUID(),
       date: new Date().toISOString(),
       summary,
       keyTopics: topics,
-      transcript,
+      messages,
     };
+    
     person.conversations.unshift(convo);
     if (person.conversations.length > 50) person.conversations = person.conversations.slice(0, 50);
     person.lastInteraction = new Date().toISOString();
-    savePeople(people);
+    
+    _saveRawPeople(allRaw);
   }
 }
 
@@ -76,14 +104,7 @@ export function getPersonById(id: string): Person | undefined {
 }
 
 export function deletePerson(id: string) {
-  const people = getAllPeople();
-  const updatedPeople = people.filter((p) => p.id !== id);
-  savePeople(updatedPeople);
-}
-
-function getDefaultPeople(): Person[] {
-  // Empty default to start fresh without mocks
-  const defaults: Person[] = [];
-  savePeople(defaults);
-  return defaults;
+  const allRaw = _getAllRawPeople();
+  const updatedRaw = allRaw.filter((p) => p.id !== id);
+  _saveRawPeople(updatedRaw);
 }
