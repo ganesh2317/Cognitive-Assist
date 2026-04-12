@@ -1,0 +1,8 @@
+numpy
+scipy
+scikit-learn
+fastapi
+uvicorn
+python-multipart
+websockets
+joblib

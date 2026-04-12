@@ -1,0 +1,427 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Core palette — pitch black + neon green + threat colors */
+  --background: #040604;
+  --foreground: #dffedd;
+  --card: #070a07;
+  --card-foreground: #dffedd;
+  --popover: #070a07;
+  --popover-foreground: #dffedd;
+  --primary: #00ff41;
+  --primary-foreground: #040604;
+  --secondary: #0d110d;
+  --secondary-foreground: #dffedd;
+  --muted: #0a0e0a;
+  --muted-foreground: #2e4a2e;
+  --accent: #00ff41;
+  --accent-foreground: #040604;
+  --destructive: #ff2020;
+  --destructive-foreground: #fff;
+  --border: rgba(0, 255, 65, 0.07);
+  --input: #0d110d;
+  --ring: #00ff41;
+  --radius: 0rem;
+
+  /* Tactical tokens */
+  --neon:     #00ff41;
+  --neon-mid: rgba(0,255,65,0.45);
+  --neon-dim: rgba(0,255,65,0.07);
+  --hostile:  #ff2020;
+  --unknown:  #ffcc00;
+  --panel:    rgba(4,6,4,0.94);
+  --rule:     rgba(0,255,65,0.065);
+}
+
+@theme inline {
+  --font-sans: 'JetBrains Mono', 'Courier New', monospace;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+}
+
+/* ─── Base reset ─────────────────────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after {
+    @apply border-border;
+    box-sizing: border-box;
+    cursor: none !important;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::-webkit-scrollbar { width: 2px; height: 2px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,255,65,0.18); }
+}
+
+/* ─── Scanlines (Active Theory signature texture) ────────────────────────── */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 9990;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(0,0,0,0.055) 2px,
+    rgba(0,0,0,0.055) 4px
+  );
+}
+
+/* ─── Keyframes ──────────────────────────────────────────────────────────── */
+
+/* AT intro: reveal from bottom with slight clip */
+@keyframes at-reveal {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* AT wipe from left — used on panel entry */
+@keyframes at-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0% 0 0); }
+}
+/* AT number pop — large stat counters */
+@keyframes at-num {
+  from { opacity: 0; transform: translateY(12px) scaleY(0.8); }
+  to   { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+/* Cursor dot scale */
+@keyframes at-cursor-click {
+  0%   { transform: translate(-50%,-50%) scale(1); }
+  40%  { transform: translate(-50%,-50%) scale(0.5); }
+  100% { transform: translate(-50%,-50%) scale(1); }
+}
+/* Cursor ring ripple */
+@keyframes at-ripple {
+  from { transform: translate(-50%,-50%) scale(0.6); opacity: 0.7; }
+  to   { transform: translate(-50%,-50%) scale(2.8); opacity: 0; }
+}
+/* Panel hover border march */
+@keyframes at-march {
+  to { stroke-dashoffset: -20; }
+}
+/* Radar sweep */
+@keyframes at-sweep {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+/* Slow neon breathe */
+@keyframes at-breathe {
+  0%,100% { opacity: 0.9; text-shadow: 0 0 12px rgba(0,255,65,0.4); }
+  50%      { opacity: 1;   text-shadow: 0 0 22px rgba(0,255,65,0.75), 0 0 45px rgba(0,255,65,0.2); }
+}
+/* Hostile threat flash */
+@keyframes at-hostile-flash {
+  0%,49% { opacity: 1; }
+  50%,100% { opacity: 0.12; }
+}
+/* Alert slide-in */
+@keyframes at-alert-in {
+  from { transform: translateX(-10px); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+/* EMCON amber pulse on entire shell */
+@keyframes at-emcon-shell {
+  0%,100% { box-shadow: 0 0 0 1px rgba(255,204,0,0.18), inset 0 0 60px rgba(255,204,0,0.025); }
+  50%      { box-shadow: 0 0 0 1px rgba(255,204,0,0.55), inset 0 0 100px rgba(255,204,0,0.05); }
+}
+/* Hostile red shell pulse */
+@keyframes at-hostile-shell {
+  0%,100% { box-shadow: 0 0 0 1px rgba(255,32,32,0.25), inset 0 0 60px rgba(255,32,32,0.03); }
+  50%      { box-shadow: 0 0 0 1px rgba(255,32,32,0.7),  inset 0 0 100px rgba(255,32,32,0.07); }
+}
+/* Ticker scroll */
+@keyframes at-ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+/* Loading bar fill */
+@keyframes at-load-fill {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+/* Intro stagger fade */
+@keyframes at-intro-line {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── Utility animation classes ──────────────────────────────────────────── */
+.at-reveal      { animation: at-reveal 0.55s cubic-bezier(0.16,1,0.3,1) both; }
+.at-wipe        { animation: at-wipe   0.65s cubic-bezier(0.16,1,0.3,1) both; }
+.at-num         { animation: at-num    0.45s cubic-bezier(0.16,1,0.3,1) both; }
+.at-breathe     { animation: at-breathe 3.5s ease-in-out infinite; }
+.at-hostile     { animation: at-hostile-flash 0.55s step-end infinite; }
+.at-alert-in    { animation: at-alert-in 0.3s cubic-bezier(0.16,1,0.3,1) both; }
+.at-sweep       { animation: at-sweep 3.4s linear infinite; transform-origin: center; }
+.blink          { animation: at-hostile-flash 1.1s step-end infinite; }
+.breach-flash   { animation: at-hostile-flash 0.48s step-end infinite; }
+
+/* ─── Shell states ───────────────────────────────────────────────────────── */
+.shell-emcon    { animation: at-emcon-shell   1.9s ease-in-out infinite; }
+.shell-hostile  { animation: at-hostile-shell 0.9s ease-in-out infinite; }
+
+/* ─── AT Panel ───────────────────────────────────────────────────────────── */
+.at-panel {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  backdrop-filter: blur(18px);
+  position: relative;
+}
+/* Hover: entire panel brightens — AT signature interaction */
+.at-panel-hover {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.at-panel-hover:hover {
+  border-color: rgba(0,255,65,0.2);
+  box-shadow: inset 0 0 40px rgba(0,255,65,0.022), 0 0 0 1px rgba(0,255,65,0.07);
+}
+.at-panel-hostile:hover {
+  border-color: rgba(255,32,32,0.25);
+  box-shadow: inset 0 0 40px rgba(255,32,32,0.025), 0 0 0 1px rgba(255,32,32,0.1);
+}
+
+/* ─── AT Typography tokens ───────────────────────────────────────────────── */
+/* Hero stat number — the giant number AT uses to fill space */
+.at-stat {
+  font-size: clamp(28px, 4vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+  color: var(--neon);
+  text-shadow: 0 0 24px rgba(0,255,65,0.3);
+}
+.at-stat-hostile {
+  color: #ff2020;
+  text-shadow: 0 0 24px rgba(255,32,32,0.35);
+}
+.at-stat-unknown {
+  color: #ffcc00;
+  text-shadow: 0 0 24px rgba(255,204,0,0.3);
+}
+/* Section label — AT uses uppercase tiny tracking */
+.at-label {
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #2a4a2a;
+  line-height: 1;
+}
+/* AT monoline separator */
+.at-rule {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 0;
+}
+
+/* ─── AT Ticker bar ──────────────────────────────────────────────────────── */
+.at-ticker-track {
+  animation: at-ticker 30s linear infinite;
+  white-space: nowrap;
+  display: inline-flex;
+  gap: 3rem;
+}
+
+/* ─── Marching ants SVG border ───────────────────────────────────────────── */
+.at-march-rect {
+  fill: none;
+  stroke: rgba(0,255,65,0.35);
+  stroke-width: 1;
+  stroke-dasharray: 5 5;
+  animation: at-march 0.55s linear infinite;
+}
+.at-march-rect-hostile {
+  fill: none;
+  stroke: rgba(255,32,32,0.5);
+  stroke-width: 1;
+  stroke-dasharray: 5 5;
+  animation: at-march 0.35s linear infinite;
+}
+
+/* ─── Loading intro ──────────────────────────────────────────────────────── */
+.at-intro-line {
+  animation: at-intro-line 0.4s cubic-bezier(0.16,1,0.3,1) both;
+}
+.at-load-bar-fill {
+  animation: at-load-fill 2.2s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+
+/* ─── Corner bracket decoration (AT uses corner accents on panels) ───────── */
+.at-corner::before,
+.at-corner::after {
+  content: '';
+  position: absolute;
+  width: 8px; height: 8px;
+  border-color: rgba(0,255,65,0.35);
+  border-style: solid;
+}
+.at-corner::before {
+  top: 0; left: 0;
+  border-width: 1px 0 0 1px;
+}
+.at-corner::after {
+  bottom: 0; right: 0;
+  border-width: 0 1px 1px 0;
+}
+.at-corner-hostile::before,
+.at-corner-hostile::after {
+  border-color: rgba(255,32,32,0.45);
+}
+
+/* ─── Neon dot pulse ─────────────────────────────────────────────────────── */
+@keyframes at-dot {
+  0%,100% { transform: scale(1);   box-shadow: 0 0 0 0 rgba(0,255,65,0.4); }
+  50%      { transform: scale(1.2); box-shadow: 0 0 0 4px rgba(0,255,65,0); }
+}
+.at-dot-pulse   { animation: at-dot 2s ease-in-out infinite; }
+@keyframes at-dot-hostile {
+  0%,100% { transform: scale(1);   box-shadow: 0 0 0 0 rgba(255,32,32,0.5); }
+  50%      { transform: scale(1.3); box-shadow: 0 0 0 5px rgba(255,32,32,0); }
+}
+.at-dot-hostile { animation: at-dot-hostile 0.8s ease-in-out infinite; }
+@keyframes at-dot-unknown {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.25; }
+}
+.at-dot-unknown { animation: at-dot-unknown 1.2s step-end infinite; }
+
+/* ─── Toast notifications ───────────────────────────────────────────────── */
+@keyframes toast-progress {
+  from { width: 100%; }
+  to   { width: 0%; }
+}
+
+/* ─── Screen border pulse for critical threats ──────────────────────────── */
+@keyframes screen-border-pulse {
+  0%,100% { box-shadow: inset 0 0 30px rgba(255,32,32,0.05), inset 0 0 80px rgba(255,32,32,0.02); }
+  50%      { box-shadow: inset 0 0 50px rgba(255,32,32,0.12), inset 0 0 120px rgba(255,32,32,0.05); }
+}
+.screen-pulse-critical {
+  animation: screen-border-pulse 1.2s ease-in-out infinite;
+}
+
+/* ─── Fullscreen mode ───────────────────────────────────────────────────── */
+.fullscreen-mode .demo-controls-bar {
+  opacity: 0;
+  pointer-events: none;
+  height: 0 !important;
+  overflow: hidden;
+}
+.fullscreen-mode .shortcut-hint {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ─── CRT scan line sweep ──────────────────────────────────────────────── */
+@keyframes crt-scan {
+  0%   { top: -2px; }
+  100% { top: 100%; }
+}
+.crt-scanline::before {
+  content: '';
+  position: fixed;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0,255,65,0.04), transparent);
+  z-index: 9989;
+  pointer-events: none;
+  animation: crt-scan 4s linear infinite;
+}
+
+/* ─── Tactical grid background ─────────────────────────────────────────── */
+@keyframes grid-pulse {
+  0%,100% { opacity: 0.015; }
+  50%     { opacity: 0.035; }
+}
+.tactical-grid::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: grid-pulse 6s ease-in-out infinite;
+}
+
+/* ─── Data flow animation ──────────────────────────────────────────────── */
+@keyframes data-flow {
+  0%   { background-position: 0 0; }
+  100% { background-position: 0 40px; }
+}
+
+/* ─── Radar sweep glow ─────────────────────────────────────────────────── */
+@keyframes radar-glow {
+  0%,100% { box-shadow: inset 0 0 20px rgba(0,255,65,0.03); }
+  50%     { box-shadow: inset 0 0 30px rgba(0,255,65,0.06); }
+}
+
+/* ─── Text flicker for hostile labels ──────────────────────────────────── */
+@keyframes text-flicker {
+  0%, 97%, 100% { opacity: 1; }
+  98%           { opacity: 0.7; }
+  99%           { opacity: 0.9; }
+}
+.at-hostile {
+  animation: text-flicker 3s ease-in-out infinite;
+}
+
+/* ─── Panel glow on hover ──────────────────────────────────────────────── */
+.at-panel {
+  transition: box-shadow 0.3s ease;
+}
+.at-panel:hover {
+  box-shadow: inset 0 0 12px rgba(0,255,65,0.04), 0 0 1px rgba(0,255,65,0.1);
+}
+
+/* ─── Responsive adjustments ────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .at-stat { font-size: clamp(20px, 5vw, 36px); }
+  .at-label { font-size: 6.5px; letter-spacing: 0.2em; }
+}
+
+/* ─── Focus visible for accessibility ───────────────────────────────────── */
+:focus-visible {
+  outline: 1px solid rgba(0,255,65,0.5);
+  outline-offset: 2px;
+}
+
+/* ─── Selection color ───────────────────────────────────────────────────── */
+::selection {
+  background: rgba(0,255,65,0.2);
+  color: #00ff41;
+}
