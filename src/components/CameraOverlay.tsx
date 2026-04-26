@@ -244,7 +244,7 @@ const CameraOverlay = () => {
         speaker: m.speaker,
         text: m.text,
         timestamp: m.timestamp,
-      })));
+      })), durationSeconds);
       toast.success("Conversation saved to Memory");
     }
 

@@ -84,7 +84,8 @@ export function addConversation(
   personId: string,
   summary: string,
   topics: string[],
-  messages: ConversationMessage[]
+  messages: ConversationMessage[],
+  durationSeconds?: number
 ) {
   const allRaw = _getAllRawPeople();
   const idx = allRaw.findIndex((p) => p.id === personId);
@@ -98,6 +99,7 @@ export function addConversation(
       keyTopics: topics,
       messages,
       lineCount: messages.length,
+      durationSeconds,
     };
 
     person.conversations.unshift(convo);
