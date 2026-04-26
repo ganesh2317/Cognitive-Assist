@@ -38,7 +38,7 @@ export function useFaceDetection(): FaceDetectionHook {
   const [detectedFaces, setDetectedFaces] = useState<DetectedFace[]>([]);
   const [isModelLoaded, setIsModelLoaded] = useState(false);
   const [loadingStatus, setLoadingStatus] = useState("Loading AI models...");
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const detectionLoopRef = useRef(false);
   const rafRef = useRef<number>(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const smoothedBoxesRef = useRef<SmoothedBox[]>([]);
@@ -164,12 +164,14 @@ export function useFaceDetection(): FaceDetectionHook {
       isRunningRef.current = true;
 
       if (isModelLoaded) {
-        if (intervalRef.current) clearInterval(intervalRef.current);
-        intervalRef.current = setInterval(() => {
-          if (videoRef.current) {
-            runDetection(videoRef.current);
+        detectionLoopRef.current = true;
+        const detectionLoop = async () => {
+          while (isRunningRef.current && detectionLoopRef.current && videoRef.current) {
+            await runDetection(videoRef.current);
+            await new Promise((r) => setTimeout(r, DETECTION_INTERVAL));
           }
-        }, DETECTION_INTERVAL);
+        };
+        detectionLoop();
 
         if (rafRef.current) cancelAnimationFrame(rafRef.current);
         rafRef.current = requestAnimationFrame(animateSmoothing);
@@ -180,10 +182,7 @@ export function useFaceDetection(): FaceDetectionHook {
 
   const stopDetection = useCallback(() => {
     isRunningRef.current = false;
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
+    detectionLoopRef.current = false;
     if (rafRef.current) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
@@ -196,7 +195,7 @@ export function useFaceDetection(): FaceDetectionHook {
   useEffect(() => {
     return () => {
       isRunningRef.current = false;
-      if (intervalRef.current) clearInterval(intervalRef.current);
+      detectionLoopRef.current = false;
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);

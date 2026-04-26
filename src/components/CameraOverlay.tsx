@@ -86,6 +86,7 @@ const CameraOverlay = () => {
   const [lockedPerson, setLockedPerson] = useState<Person | null>(null);
   const [faceDetectionActive, setFaceDetectionActive] = useState(true);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const isSavingRef = useRef(false);
 
   const { detectedFaces, isModelLoaded, loadingStatus, startDetection, stopDetection } =
     useFaceDetection();
@@ -228,30 +229,37 @@ const CameraOverlay = () => {
   };
 
   const stopConversation = async () => {
-    const finalLines = stop();
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
 
-    const targetPerson = lockedPerson || recognizedPerson;
-    if (finalLines.length > 0 && targetPerson) {
-      const durationSeconds = elapsedSeconds;
+    try {
+      const finalLines = stop();
 
-      toast.info("Generating AI summary...");
-      const { summary, topics } = await generateAISummary(
-        targetPerson.name,
-        finalLines
-      );
+      const targetPerson = lockedPerson || recognizedPerson;
+      if (finalLines.length > 0 && targetPerson) {
+        const durationSeconds = elapsedSeconds;
 
-      addConversation(targetPerson.id, summary, topics, finalLines.map((m) => ({
-        speaker: m.speaker,
-        text: m.text,
-        timestamp: m.timestamp,
-      })), durationSeconds);
-      toast.success("Conversation saved to Memory");
-    }
+        toast.info("Generating AI summary...");
+        const { summary, topics } = await generateAISummary(
+          targetPerson.name,
+          finalLines
+        );
 
-    setLockedPerson(null);
-    setFaceDetectionActive(true);
-    if (videoRef.current) {
-      startDetection(videoRef.current);
+        addConversation(targetPerson.id, summary, topics, finalLines.map((m) => ({
+          speaker: m.speaker,
+          text: m.text,
+          timestamp: m.timestamp,
+        })), durationSeconds);
+        toast.success("Conversation saved to Memory");
+      }
+
+      setLockedPerson(null);
+      setFaceDetectionActive(true);
+      if (videoRef.current) {
+        startDetection(videoRef.current);
+      }
+    } finally {
+      isSavingRef.current = false;
     }
   };
 
